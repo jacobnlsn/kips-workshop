@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kip's Workshop</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+  background: #07060b;
+  color: #d4c9a8;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── Background Texture ─── */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(80,60,20,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(60,40,15,0.06) 0%, transparent 50%),
+    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(60,55,45,0.04) 40px, rgba(60,55,45,0.04) 41px),
+    repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(60,55,45,0.04) 40px, rgba(60,55,45,0.04) 41px);
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0a0910; }
+::-webkit-scrollbar-thumb { background: #3a3020; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #5a4a2a; }
+
+/* ─── Header ─── */
+.shop-header {
+  position: sticky; top: 0; z-index: 50;
+  background: linear-gradient(180deg, #0e0c08 0%, #0a0910 100%);
+  border-bottom: 1px solid #2a2518;
+  padding: 1rem 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.shop-title-group { display: flex; align-items: baseline; gap: 1rem; }
+.shop-title {
+  font-size: 1.8rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: #c9a844;
+  text-shadow: 0 0 15px rgba(170,130,60,0.4);
+}
+.shop-subtitle {
+  font-size: 0.85rem; color: #6a5e44; font-style: italic;
+}
+
+/* Favor Counter */
+.favor-counter {
+  display: flex; align-items: center; gap: 1rem;
+  background: rgba(15,12,8,0.9);
+  border: 1px solid #3a3020;
+  border-radius: 8px;
+  padding: 0.5rem 1.25rem;
+}
+.favor-label { font-size: 0.8rem; color: #8a7e64; text-transform: uppercase; letter-spacing: 0.1em; }
+.favor-amount {
+  font-size: 1.8rem; font-weight: bold; color: #c9a844;
+  text-shadow: 0 0 10px rgba(201,168,68,0.4);
+  min-width: 2ch; text-align: center;
+  transition: all 0.3s;
+}
+.favor-amount.low { color: #cc6644; text-shadow: 0 0 10px rgba(200,100,60,0.4); }
+.favor-amount.empty { color: #884433; }
+.favor-total { font-size: 0.75rem; color: #5a5040; }
+.favor-adj {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.favor-adj button {
+  background: none; border: 1px solid #3a3020; color: #8a7e64;
+  width: 22px; height: 18px; font-size: 0.7rem; cursor: pointer;
+  border-radius: 3px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.favor-adj button:hover { border-color: #c9a844; color: #c9a844; }
+
+/* ─── Kip's Welcome ─── */
+.kip-welcome {
+  max-width: 900px; margin: 1.5rem auto 0; padding: 0 2rem;
+  position: relative; z-index: 1;
+}
+.kip-speech {
+  background: linear-gradient(135deg, rgba(25,20,12,0.9) 0%, rgba(15,12,8,0.95) 100%);
+  border: 1px solid #2a2518;
+  border-left: 3px solid #8a6a20;
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.5rem;
+  font-style: italic;
+  color: #a89870;
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+.kip-speech .kip-name { color: #c9a844; font-weight: bold; font-style: normal; }
+.kip-speech em { color: #cc8844; font-style: normal; }
+
+/* ─── Category Tabs ─── */
+.category-bar {
+  max-width: 900px; margin: 1.5rem auto 0; padding: 0 2rem;
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+.cat-tab {
+  background: rgba(15,12,8,0.8);
+  border: 1px solid #2a2518;
+  color: #8a7e64; padding: 0.5rem 1.25rem;
+  font-family: inherit; font-size: 0.85rem;
+  cursor: pointer; border-radius: 6px 6px 0 0;
+  transition: all 0.3s; letter-spacing: 0.05em;
+}
+.cat-tab:hover { border-color: #5a4a2a; color: #c9a844; }
+.cat-tab.active {
+  background: rgba(25,20,12,0.95);
+  border-color: #5a4a2a;
+  border-bottom-color: transparent;
+  color: #c9a844;
+}
+.cat-tab .tab-icon { margin-right: 0.4rem; }
+
+/* ─── Items Grid ─── */
+.items-section {
+  max-width: 900px; margin: 0 auto; padding: 0 2rem 2rem;
+  position: relative; z-index: 1;
+}
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #2a2518;
+}
+
+/* ─── Item Card ─── */
+.item-card {
+  background: linear-gradient(145deg, rgba(22,18,12,0.95) 0%, rgba(12,10,8,0.98) 100%);
+  border: 1px solid #2a2518;
+  border-radius: 8px;
+  padding: 1.25rem;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+  display: none;
+}
+.item-card.visible { display: block; animation: cardReveal 0.3s ease; }
+.item-card:hover {
+  border-color: #4a3a20;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 15px rgba(100,80,30,0.08);
+  transform: translateY(-2px);
+}
+.item-card.in-cart {
+  border-color: #5a8a3a;
+  box-shadow: 0 0 12px rgba(90,140,60,0.15);
+}
+.item-card.too-expensive {
+  opacity: 0.4;
+}
+
+/* Blueprint accent line */
+.item-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #4a3a20 50%, transparent 100%);
+  opacity: 0.5;
+}
+
+.item-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.item-name {
+  font-size: 1.05rem; color: #c9a844; font-weight: bold;
+  line-height: 1.3;
+}
+.item-cost {
+  flex-shrink: 0;
+  background: rgba(30,25,15,0.8);
+  border: 1px solid #3a3020;
+  border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8rem; color: #c9a844;
+  white-space: nowrap;
+  margin-left: 0.75rem;
+}
+.cost-num { font-weight: bold; font-size: 0.95rem; }
+
+.item-tags {
+  display: flex; gap: 0.4rem; margin-bottom: 0.6rem; flex-wrap: wrap;
+}
+.item-tag {
+  font-size: 0.65rem; padding: 0.15rem 0.5rem;
+  border-radius: 3px; letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.tag-infiltration { background: rgba(60,50,120,0.3); color: #8a7aaa; border: 1px solid rgba(100,80,160,0.3); }
+.tag-combat { background: rgba(120,40,30,0.3); color: #cc7766; border: 1px solid rgba(160,60,40,0.3); }
+.tag-utility { background: rgba(40,90,60,0.3); color: #6aaa7a; border: 1px solid rgba(60,130,80,0.3); }
+.tag-epic { background: rgba(120,90,20,0.3); color: #ccaa44; border: 1px solid rgba(170,130,40,0.4); }
+.tag-uses {
+  background: rgba(60,55,45,0.3); color: #8a8060; border: 1px solid rgba(80,70,50,0.3);
+  font-style: italic; text-transform: none;
+}
+.tag-book { background: rgba(40,70,100,0.3); color: #6ab0d0; border: 1px solid rgba(60,110,160,0.4); }
+
+.item-desc {
+  font-size: 0.88rem; color: #a89870; line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+.item-flavor {
+  font-size: 0.8rem; color: #6a5e44; font-style: italic;
+  line-height: 1.5; margin-bottom: 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid #2a2518;
+}
+
+.item-stats {
+  font-size: 0.8rem; color: #7a9a6a; line-height: 1.5;
+  background: rgba(40,60,30,0.1);
+  border: 1px solid rgba(60,80,40,0.2);
+  border-radius: 4px;
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.item-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #1a1a0f 0%, #12120a 100%);
+  border: 1px solid #3a3020;
+  color: #c9a844; padding: 0.5rem;
+  font-family: inherit; font-size: 0.85rem;
+  cursor: pointer; border-radius: 4px;
+  transition: all 0.3s;
+}
+.item-btn:hover:not(:disabled) {
+  border-color: #c9a844;
+  box-shadow: 0 0 10px rgba(201,168,68,0.2);
+}
+.item-btn:disabled { opacity: 0.3; cursor: default; }
+.item-btn.in-cart-btn {
+  border-color: #5a8a3a; color: #88cc88;
+  background: linear-gradient(135deg, #0f1a0a 0%, #0a120a 100%);
+}
+
+/* ─── Cart Sidebar ─── */
+.cart-panel {
+  position: fixed; right: -360px; top: 0; bottom: 0; width: 340px;
+  background: linear-gradient(180deg, #0e0c08 0%, #0a0910 100%);
+  border-left: 1px solid #2a2518;
+  z-index: 60;
+  transition: right 0.4s ease;
+  display: flex; flex-direction: column;
+  box-shadow: -5px 0 30px rgba(0,0,0,0.5);
+}
+.cart-panel.open { right: 0; }
+
+.cart-header {
+  padding: 1.25rem;
+  border-bottom: 1px solid #2a2518;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cart-title { font-size: 1.2rem; color: #c9a844; letter-spacing: 0.08em; }
+.cart-close {
+  background: none; border: 1px solid #3a3020; color: #8a7e64;
+  width: 30px; height: 30px; font-size: 1rem; cursor: pointer;
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.cart-close:hover { border-color: #cc6644; color: #cc6644; }
+
+.cart-items {
+  flex: 1; overflow-y: auto; padding: 1rem;
+  display: flex; flex-direction: column; gap: 0.75rem;
+}
+.cart-empty {
+  text-align: center; color: #5a5040; font-style: italic;
+  padding: 2rem 0;
+}
+
+.cart-item {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  background: rgba(20,16,10,0.8);
+  border: 1px solid #2a2518;
+  border-radius: 6px; padding: 0.75rem;
+  animation: cardReveal 0.3s ease;
+}
+.cart-item-info { flex: 1; }
+.cart-item-name { font-size: 0.9rem; color: #c9a844; }
+.cart-item-cost { font-size: 0.75rem; color: #8a7e64; margin-top: 0.15rem; }
+.cart-item-remove {
+  background: none; border: 1px solid #4a2a20; color: #aa6644;
+  width: 24px; height: 24px; font-size: 0.8rem; cursor: pointer;
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.2s;
+}
+.cart-item-remove:hover { border-color: #cc6644; color: #cc6644; background: rgba(200,100,60,0.1); }
+
+.cart-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid #2a2518;
+}
+.cart-total {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 0.75rem;
+}
+.cart-total-label { font-size: 0.9rem; color: #8a7e64; }
+.cart-total-num { font-size: 1.4rem; font-weight: bold; color: #c9a844; }
+.cart-remaining {
+  font-size: 0.8rem; color: #6a5e44; text-align: right; margin-bottom: 1rem;
+}
+
+.finalize-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #2a3a18 0%, #1a2a10 100%);
+  border: 2px solid #4a6a30;
+  color: #88cc66; padding: 0.75rem;
+  font-family: inherit; font-size: 1rem;
+  cursor: pointer; border-radius: 6px;
+  transition: all 0.3s;
+  letter-spacing: 0.05em;
+}
+.finalize-btn:hover:not(:disabled) {
+  border-color: #88cc66; box-shadow: 0 0 15px rgba(100,200,80,0.2);
+}
+.finalize-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* Cart toggle button */
+.cart-toggle {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 55;
+  background: linear-gradient(135deg, #1e1a0f 0%, #141008 100%);
+  border: 2px solid #3a3020;
+  color: #c9a844; width: 56px; height: 56px;
+  font-size: 1.5rem; cursor: pointer;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+.cart-toggle:hover {
+  border-color: #c9a844; box-shadow: 0 4px 20px rgba(201,168,68,0.3);
+  transform: scale(1.05);
+}
+.cart-badge {
+  position: absolute; top: -4px; right: -4px;
+  background: #aa4422; color: #fff;
+  width: 20px; height: 20px; border-radius: 50%;
+  font-size: 0.7rem; font-weight: bold;
+  display: none; align-items: center; justify-content: center;
+}
+.cart-badge.show { display: flex; }
+
+/* ─── Finalized Overlay ─── */
+#finalized-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.92);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column;
+}
+#finalized-overlay.active { display: flex; }
+
+.finalized-card {
+  max-width: 500px; width: 90%;
+  background: linear-gradient(135deg, #1a1810 0%, #0e0c08 100%);
+  border: 2px solid #4a6a30;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+}
+.finalized-title {
+  font-size: 1.6rem; color: #88cc66; letter-spacing: 0.1em; margin-bottom: 1rem;
+  text-shadow: 0 0 15px rgba(100,200,80,0.3);
+}
+.finalized-items {
+  text-align: left; margin: 1rem 0;
+  display: flex; flex-direction: column; gap: 0.5rem;
+}
+.finalized-item {
+  display: flex; justify-content: space-between;
+  padding: 0.4rem 0.75rem;
+  background: rgba(40,60,30,0.15);
+  border-radius: 4px;
+}
+.finalized-item-name { color: #c9a844; font-size: 0.95rem; }
+.finalized-item-cost { color: #8a7e64; font-size: 0.85rem; }
+.finalized-kip {
+  font-style: italic; color: #a89870; margin-top: 1.5rem;
+  line-height: 1.6; font-size: 0.95rem;
+}
+.finalized-kip .kip-name { color: #c9a844; font-weight: bold; font-style: normal; }
+.finalized-btn {
+  margin-top: 1.5rem;
+  background: linear-gradient(135deg, #2a2418 0%, #1a1510 100%);
+  border: 1px solid #3a3020; color: #c9a844;
+  padding: 0.6rem 2rem; font-family: inherit; font-size: 0.95rem;
+  cursor: pointer; border-radius: 4px; transition: all 0.3s;
+}
+.finalized-btn:hover { border-color: #c9a844; box-shadow: 0 0 10px rgba(201,168,68,0.2); }
+
+/* ─── Discord Copy Box ─── */
+.discord-section {
+  margin-top: 1.5rem;
+  border-top: 1px solid #2a2518;
+  padding-top: 1rem;
+}
+.discord-label {
+  font-size: 0.8rem; color: #7289da; text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 0.5rem;
+  font-style: normal;
+}
+.discord-box {
+  width: 100%; min-height: 120px;
+  background: #2f3136; color: #dcddde;
+  border: 1px solid #40444b; border-radius: 6px;
+  padding: 0.75rem; font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 0.82rem; line-height: 1.5;
+  resize: vertical;
+}
+.discord-box:focus { outline: none; border-color: #7289da; }
+.discord-copy-btn {
+  margin-top: 0.5rem; width: 100%;
+  background: #5865f2; border: none; color: #fff;
+  padding: 0.6rem; font-family: inherit; font-size: 0.9rem;
+  cursor: pointer; border-radius: 4px;
+  transition: all 0.3s; letter-spacing: 0.03em;
+}
+.discord-copy-btn:hover { background: #4752c4; }
+.discord-copy-btn.copied { background: #3ba55d; }
+
+/* ─── Gear decorations ─── */
+.gear-deco {
+  position: fixed; z-index: 0; pointer-events: none;
+  color: rgba(60,50,35,0.08); font-size: 6rem;
+}
+.gear-1 { top: 15%; left: -1rem; transform: rotate(15deg); }
+.gear-2 { bottom: 10%; right: -0.5rem; transform: rotate(-20deg); font-size: 4rem; }
+.gear-3 { top: 50%; left: 3%; transform: rotate(45deg); font-size: 3rem; }
+
+/* ─── Animations ─── */
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- Gear decorations -->
+<div class="gear-deco gear-1">&#x2699;</div>
+<div class="gear-deco gear-2">&#x2699;</div>
+<div class="gear-deco gear-3">&#x2699;</div>
+
+<!-- Header -->
+<header class="shop-header">
+  <div class="shop-title-group">
+    <div class="shop-title">&#x2699; Kip's Workshop</div>
+    <div class="shop-subtitle">"You saved my neck. Least I can do."</div>
+  </div>
+  <div class="favor-counter">
+    <div>
+      <div class="favor-label">Kip Favor</div>
+      <div class="favor-total">remaining</div>
+    </div>
+    <div class="favor-amount" id="favor-display">12</div>
+    <div class="favor-adj">
+      <button onclick="adjustFavor(1)" title="Add favor">&#x25B2;</button>
+      <button onclick="adjustFavor(-1)" title="Remove favor">&#x25BC;</button>
+    </div>
+  </div>
+</header>
+
+<!-- Kip's Speech -->
+<div class="kip-welcome">
+  <div class="kip-speech">
+    <span class="kip-name">Kip</span> scrambles across the workshop, kicking a half-built crossbow under the workbench.
+    <em>"Right, right, right &mdash; you lot are going after the Kiln. Big job. Stupid job. But you got me out, so..."</em>
+    He pulls a stained canvas off a shelf, revealing rows of gadgets, devices, and things that might be weapons.
+    <em>"Take what you need. I ain't got gold-prices &mdash; we're working on the favor system here.
+    You saved my life, that's worth about <strong>12 favors</strong> split however you want.
+    Pick smart. The Kiln's no joke."</em>
+  </div>
+</div>
+
+<!-- Category Tabs -->
+<div class="category-bar">
+  <button class="cat-tab active" onclick="filterCategory('all')"><span class="tab-icon">&#x2699;</span>All Goods</button>
+  <button class="cat-tab" onclick="filterCategory('infiltration')"><span class="tab-icon">&#x1F977;</span>Infiltration</button>
+  <button class="cat-tab" onclick="filterCategory('combat')"><span class="tab-icon">&#x2694;</span>Combat</button>
+  <button class="cat-tab" onclick="filterCategory('utility')"><span class="tab-icon">&#x1F527;</span>Utility</button>
+  <button class="cat-tab" onclick="filterCategory('epic')"><span class="tab-icon">&#x2B50;</span>Epic</button>
+</div>
+
+<!-- Items -->
+<div class="items-section">
+  <div class="items-grid" id="items-grid"></div>
+</div>
+
+<!-- Cart Toggle -->
+<button class="cart-toggle" onclick="toggleCart()" title="View Cart">
+  &#x1F6D2;
+  <span class="cart-badge" id="cart-badge">0</span>
+</button>
+
+<!-- Cart Sidebar -->
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-header">
+    <div class="cart-title">&#x1F4CB; Your Haul</div>
+    <button class="cart-close" onclick="toggleCart()">&#x2715;</button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty">Nothing yet. Browse the workshop!</div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span class="cart-total-label">Favor Spent</span>
+      <span class="cart-total-num" id="cart-total">0</span>
+    </div>
+    <div class="cart-remaining" id="cart-remaining">12 favor remaining</div>
+    <button class="finalize-btn" id="finalize-btn" onclick="finalizePurchase()" disabled>Finalize Selections</button>
+  </div>
+</div>
+
+<!-- Finalized Overlay -->
+<div id="finalized-overlay">
+  <div class="finalized-card">
+    <div class="finalized-title">&#x2705; Deal Struck</div>
+    <div class="finalized-items" id="finalized-items"></div>
+    <div class="finalized-kip" id="finalized-kip"></div>
+    <div class="discord-section">
+      <div class="discord-label">&#x1F4CB; Copy for Discord</div>
+      <textarea class="discord-box" id="discord-msg" readonly></textarea>
+      <button class="discord-copy-btn" id="discord-copy-btn" onclick="copyDiscord()">Copy to Clipboard</button>
+    </div>
+    <button class="finalized-btn" onclick="closeFinalized()">Back to Workshop</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   ITEM DATA
+   ═══════════════════════════════════════ */
+var ITEMS = [
+  // ── INFILTRATION ──
+  {
+    id: 'whispercloak',
+    name: 'Whispercloak Mesh',
+    category: 'infiltration',
+    cost: 3,
+    tags: ['infiltration'],
+    uses: '1 use (1 hour)',
+    desc: 'A woven mesh of thin copper wire and silk. When activated, it dampens all sound in a 5-foot radius around the wearer.',
+    flavor: '"Stole the design off a Conclave silencer. Added the copper myself. Don\'t ask why it smells like vinegar."',
+    stats: 'Bonus Action to activate. You have Advantage on Dexterity (Stealth) checks for 1 hour. Single use.'
+  },
+  {
+    id: 'spidergrips',
+    name: 'Spider-Grip Gauntlets',
+    category: 'infiltration',
+    cost: 2,
+    tags: ['infiltration'],
+    uses: '3 uses (10 min each)',
+    desc: 'Leather gloves coated in a sticky alchemical resin. Squeeze the wrist-clasp to activate.',
+    flavor: '"Don\'t touch your face while wearing \'em. Learned that one the hard way."',
+    stats: 'Bonus Action to activate. You gain a Climb Speed equal to your Speed and can climb difficult surfaces, including upside-down on ceilings, without an ability check. Lasts 10 minutes per use. 3 uses.'
+  },
+  {
+    id: 'skeletonkeys',
+    name: 'Skeleton Key Ring',
+    category: 'infiltration',
+    cost: 2,
+    tags: ['infiltration'],
+    uses: '3 picks before breaking',
+    desc: 'A ring of self-adjusting lockpicks. Each pick is spring-loaded and bends to fit the lock.',
+    flavor: '"These babies are precision instruments. They are NOT hair accessories, Gorhi\'s dog."',
+    stats: '+5 bonus to Dexterity (Thieves\' Tools) checks to pick locks. Does not require proficiency in Thieves\' Tools to use. 3 uses before the springs wear out.'
+  },
+  {
+    id: 'smokepot',
+    name: 'Smokepot',
+    category: 'infiltration',
+    cost: 1,
+    tags: ['infiltration'],
+    uses: '1 use',
+    desc: 'A palm-sized glass orb packed with compressed gray powder. Smash it to fill an area with heavy, opaque smoke.',
+    flavor: '"Simple, nasty, effective. My three favorite qualities."',
+    stats: 'Action to throw up to 20 feet. Creates a 20-foot-radius Sphere that is Heavily Obscured (creatures within have the Blinded condition for attack purposes). Lasts 1 minute or until a strong wind disperses it. Single use.'
+  },
+  {
+    id: 'voicebox',
+    name: 'Voicebox',
+    category: 'infiltration',
+    cost: 1,
+    tags: ['infiltration'],
+    uses: '10 min recording',
+    desc: 'A tiny brass device worn at the throat. Press to record up to 10 minutes of audio; press twice to play it back at any volume &mdash; whisper to shout.',
+    flavor: '"Great for distractions. Or blackmail. I don\'t judge."',
+    stats: 'No Action required to operate. Records up to 10 minutes of audio. Playback is audible up to 100 feet at maximum volume. Stores one recording at a time.'
+  },
+
+  // ── COMBAT ──
+  {
+    id: 'boomstick',
+    name: 'Boomstick Charge',
+    category: 'combat',
+    cost: 3,
+    tags: ['combat'],
+    uses: '1 use',
+    desc: 'A compact explosive charge with an adjustable timer (6 seconds to 10 minutes) or tripwire trigger. Devastating in enclosed spaces.',
+    flavor: '"I call her \'Rosemary.\' Don\'t drop Rosemary."',
+    stats: 'Action to place or throw (range 30 feet). Each creature in a 15-foot-radius Sphere must make a DC 14 Dexterity saving throw, taking 4d6 Fire damage on a failed save or half on a success. Alternatively, set a timer or attach a tripwire trigger instead of throwing.'
+  },
+  {
+    id: 'shockknuckles',
+    name: 'Shock Knuckles',
+    category: 'combat',
+    cost: 2,
+    tags: ['combat'],
+    uses: '3 charges',
+    desc: 'Brass knuckles wired to a small capacitor on the wrist. Each punch discharges a jolt of stored lightning.',
+    flavor: '"Punching, but with science. Patent pending."',
+    stats: 'Each hit with an Unarmed Strike deals an extra 1d6 Lightning damage and expends 1 charge. 3 charges. Recharges fully at dawn (requires vigorously shaking the device for 1 minute).'
+  },
+  {
+    id: 'greasebomb',
+    name: 'Grease Bomb',
+    category: 'combat',
+    cost: 1,
+    tags: ['combat'],
+    uses: '1 use',
+    desc: 'A brittle clay sphere filled with hyper-slick alchemical grease. Shatters on impact, coating a 10-foot square.',
+    flavor: '"Watching a guard try to stand up in this stuff? That\'s art."',
+    stats: 'Action to throw (range 30 feet). The 10-foot-square area becomes Difficult Terrain for 1 minute. Each creature in the area when it appears must succeed on a DC 12 Dexterity saving throw or have the Prone condition. Creatures moving through the area on subsequent turns must repeat the save.'
+  },
+  {
+    id: 'caltrops2',
+    name: 'Spring Caltrops',
+    category: 'combat',
+    cost: 1,
+    tags: ['combat'],
+    uses: '1 use',
+    desc: 'Caltrops mounted on spring mechanisms that leap up when triggered, covering a wider area and hitting harder.',
+    flavor: '"Upgraded. The springs make them jump. Into feet. It\'s horrible and I\'m proud."',
+    stats: 'Action to scatter over a 10-foot-square area. Any creature that enters must succeed on a DC 13 Dexterity saving throw or take 2d4 Piercing damage and have its Speed reduced to 0 until the end of its current turn. Creatures moving at half Speed through the area are unaffected.'
+  },
+  {
+    id: 'flashbang',
+    name: 'Sunburst Flask',
+    category: 'combat',
+    cost: 2,
+    tags: ['combat'],
+    uses: '1 use',
+    desc: 'A reinforced flask containing two reactive chemicals separated by a thin membrane. On impact, it erupts in a blinding flash and thunderous crack.',
+    flavor: '"Close your eyes before you throw it. I can\'t stress this enough."',
+    stats: 'Action to throw (range 30 feet). Each creature within 15 feet of the impact point must succeed on a DC 14 Constitution saving throw or have the Blinded and Deafened conditions until the end of its next turn. Single use.'
+  },
+
+  {
+    id: 'alchfire',
+    name: "Alchemist's Fire",
+    category: 'combat',
+    cost: 1,
+    tags: ['combat'],
+    uses: '1 use',
+    source: 'PHB 2024',
+    desc: 'A sticky, adhesive fluid that ignites on contact with air. Standard adventuring supply &mdash; Kip keeps a crate under the workbench.',
+    flavor: '"I didn\'t invent it. But I respect it."',
+    stats: 'Action to make a Ranged Attack (range 20/60 ft) using Dexterity. On a hit: target takes 1d4 Fire damage and catches fire, taking 1d4 Fire damage at the start of each of its turns. As an Action, the burning creature or an adjacent creature can make a DC 10 Dexterity check to extinguish the flames.'
+  },
+
+  // ── UTILITY ──
+  {
+    id: 'antitoxin',
+    name: 'Antitoxin',
+    category: 'utility',
+    cost: 1,
+    tags: ['utility'],
+    uses: '1 dose (1 hour)',
+    source: 'PHB 2024',
+    desc: 'A vial of bitter liquid formulated to resist toxins &mdash; including the Kiln\'s necrotic spore cocktail. Strongly recommended before entering.',
+    flavor: '"Drink it BEFORE you go in. Not after. There is no after if you wait."',
+    stats: 'Bonus Action to drink (or administer to an adjacent creature). For 1 hour, the drinker has Advantage on saving throws against the Poisoned condition and all poison effects. No benefit to Undead or Constructs.'
+  },
+  {
+    id: 'healerskit',
+    name: "Healer's Kit",
+    category: 'utility',
+    cost: 1,
+    tags: ['utility'],
+    uses: '10 uses',
+    source: 'PHB 2024',
+    desc: 'A leather pouch containing bandages, salves, and splints. The essentials for field medicine.',
+    flavor: '"You are going into a death fortress. Take. The. Kit."',
+    stats: 'Action to use. Expend 1 use to stabilize a creature with 0 Hit Points without a Wisdom (Medicine) check. With the Healer feat, expend 1 use as a Bonus Action to restore 1d6 + 4 + the creature\'s Hit Dice HP (once per Short or Long Rest per creature). 10 uses.'
+  },
+  {
+    id: 'sporemask',
+    name: 'Spore-Ward Respirator',
+    category: 'utility',
+    cost: 2,
+    tags: ['utility'],
+    uses: '4 hours',
+    desc: 'A brass-and-leather breathing mask with replaceable charcoal filters. Designed specifically for the toxic conditions inside the Kiln.',
+    flavor: '"The Kiln pumps out necrotic spores. Breathe them in and you start hearing the Conclave\'s voice in your head. You want one of these."',
+    stats: 'Action to put on or remove. While worn, you have Immunity to inhaled poisons and airborne spore effects. Does not impede speech. Filter lasts 4 hours before needing replacement.'
+  },
+  {
+    id: 'mendpaste',
+    name: 'Tinker\'s Mending Paste',
+    category: 'utility',
+    cost: 1,
+    tags: ['utility'],
+    uses: '5 applications',
+    desc: 'A tube of viscous silver paste that bonds any broken non-magical object in seconds. Bridge a gap in a chain, fix a broken wagon axle, seal a cracked wall.',
+    flavor: '"It fixes anything. Except relationships. I tried."',
+    stats: 'Action to apply. Repairs a single break or tear in a nonmagical object no larger than 2 feet in any dimension. The bond sets in 6 seconds and is as strong as the original material. 5 applications.'
+  },
+  {
+    id: 'dvgoggles',
+    name: 'Nighteye Goggles',
+    category: 'utility',
+    cost: 2,
+    tags: ['utility'],
+    uses: '2 uses (1 hour each)',
+    desc: 'Bulky brass goggles with luminescent green lenses. Grant darkvision to anyone, or extend existing darkvision.',
+    flavor: '"You look ridiculous in them. But you can see in the dark, so who\'s laughing now?"',
+    stats: 'Bonus Action to activate. You gain Darkvision with a range of 60 feet for 1 hour. If you already have Darkvision, its range increases by 30 feet instead. 2 uses.'
+  },
+  {
+    id: 'signalflare',
+    name: 'Signal Flare Launcher',
+    category: 'utility',
+    cost: 1,
+    tags: ['utility'],
+    uses: '3 flares',
+    desc: 'A tube launcher that fires a brilliant colored flare 300 feet into the sky. Good for coordinating a multi-pronged attack or calling in backup.',
+    flavor: '"Red means go, green means run, blue means &mdash; actually, make up your own code. I won\'t remember."',
+    stats: 'Action to fire. Visible for 1 mile in clear conditions. Alternatively, make a Ranged Attack (range 60/240 ft) dealing 1d6 Fire damage on a hit. 3 shots included (red, green, blue).'
+  },
+  {
+    id: 'grapplegun',
+    name: 'Pneumatic Grapple',
+    category: 'utility',
+    cost: 2,
+    tags: ['utility', 'infiltration'],
+    uses: 'Reusable',
+    desc: 'A wrist-mounted compressed-air launcher that fires a grappling hook trailing 60 feet of spider-silk line. Pulls you up or anchors a zipline.',
+    flavor: '"Took me four months to build. Broke my arm testing it twice. Worth it."',
+    stats: 'Bonus Action to fire (range 60 ft) and anchor to a surface. Move along the line as part of your normal movement. Supports up to 400 lbs. Retracting the hook takes 1 Bonus Action (1 round to fully retract).'
+  },
+
+  // ── EPIC ──
+  {
+    id: 'nullfield',
+    name: 'Null-Field Emitter',
+    category: 'epic',
+    cost: 5,
+    tags: ['epic', 'combat', 'utility'],
+    uses: '1 use',
+    desc: 'Kip\'s masterwork. A polished brass sphere the size of a grapefruit, covered in delicate rune-etched circuitry. When activated, it creates a 30-foot anti-magic zone for 1 minute &mdash; the same technology Kip uses to protect his house, miniaturized into a single devastating burst.',
+    flavor: '"This is the only one I\'ve ever made small enough to carry. Took me two years. It shuts EVERYTHING down &mdash; their wards, their spells, their spore engines. But also your spells. Use it at the right moment or you\'ve wasted two years of my life."',
+    stats: 'Action to activate and place. Functions as the Antimagic Field spell (PHB 2024) in a stationary 30-foot-radius Sphere for 1 minute: all spells, magical effects, and magic items are suppressed within the zone. Affects allies and enemies equally. The sphere does not move once placed.'
+  },
+  {
+    id: 'mechfamiliar',
+    name: 'Gearbug Scout',
+    category: 'epic',
+    cost: 6,
+    tags: ['epic', 'infiltration', 'utility'],
+    uses: 'Persistent (breakable)',
+    desc: 'A mechanical beetle the size of a fist, with articulated legs and a single crystal eye. It follows simple commands, can squeeze through gaps as small as 1 inch, and relays visual information back to a paired monocle.',
+    flavor: '"Her name is Duchess. She\'s my best work. Treat her well or I will find you. ...After you save the world, I mean."',
+    stats: 'AC 14, 10 HP. Speed 30 ft., Climb Speed 30 ft. Proficiency in Stealth (+7 total). Darkvision 60 ft. Bonus Action to issue a verbal command. You can see through its eye using the paired monocle (range 500 ft). Can squeeze through gaps as small as 1 inch. Cannot attack.'
+  }
+];
+
+/* ═══════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════ */
+var totalFavor = 12;
+var cart = []; // array of item ids
+var currentCategory = 'all';
+
+/* ═══════════════════════════════════════
+   RENDER ITEMS
+   ═══════════════════════════════════════ */
+function renderItems() {
+  var grid = document.getElementById('items-grid');
+  grid.innerHTML = '';
+
+  for (var i = 0; i < ITEMS.length; i++) {
+    var item = ITEMS[i];
+    var inCart = cart.indexOf(item.id) !== -1;
+    var remaining = getRemainingFavor();
+    var canAfford = remaining >= item.cost;
+    var visible = currentCategory === 'all' || item.category === currentCategory ||
+                  (item.tags && item.tags.indexOf(currentCategory) !== -1);
+
+    var card = document.createElement('div');
+    card.className = 'item-card' +
+      (visible ? ' visible' : '') +
+      (inCart ? ' in-cart' : '') +
+      (!canAfford && !inCart ? ' too-expensive' : '');
+    card.setAttribute('data-id', item.id);
+
+    // Tags HTML
+    var tagsHtml = '';
+    for (var t = 0; t < item.tags.length; t++) {
+      tagsHtml += '<span class="item-tag tag-' + item.tags[t] + '">' + item.tags[t] + '</span>';
+    }
+    if (item.uses) {
+      tagsHtml += '<span class="item-tag tag-uses">' + item.uses + '</span>';
+    }
+    if (item.source) {
+      tagsHtml += '<span class="item-tag tag-book">' + item.source + '</span>';
+    }
+
+    var btnText, btnClass, btnDisabled;
+    if (inCart) {
+      btnText = '&#x2713; In Cart &mdash; Click to Remove';
+      btnClass = 'item-btn in-cart-btn';
+      btnDisabled = '';
+    } else if (!canAfford) {
+      btnText = 'Not Enough Favor';
+      btnClass = 'item-btn';
+      btnDisabled = ' disabled';
+    } else {
+      btnText = 'Add to Cart &mdash; ' + item.cost + ' Favor';
+      btnClass = 'item-btn';
+      btnDisabled = '';
+    }
+
+    card.innerHTML =
+      '<div class="item-header">' +
+        '<div class="item-name">' + item.name + '</div>' +
+        '<div class="item-cost"><span class="cost-num">' + item.cost + '</span> favor</div>' +
+      '</div>' +
+      '<div class="item-tags">' + tagsHtml + '</div>' +
+      '<div class="item-desc">' + item.desc + '</div>' +
+      '<div class="item-flavor">' + item.flavor + '</div>' +
+      '<div class="item-stats">' + item.stats + '</div>' +
+      '<button class="' + btnClass + '" onclick="toggleItem(\'' + item.id + '\')"' + btnDisabled + '>' + btnText + '</button>';
+
+    grid.appendChild(card);
+  }
+}
+
+/* ═══════════════════════════════════════
+   CART LOGIC
+   ═══════════════════════════════════════ */
+function toggleItem(id) {
+  var idx = cart.indexOf(id);
+  if (idx !== -1) {
+    cart.splice(idx, 1);
+  } else {
+    var item = getItem(id);
+    if (item && getRemainingFavor() >= item.cost) {
+      cart.push(id);
+    }
+  }
+  updateAll();
+}
+
+function removeFromCart(id) {
+  var idx = cart.indexOf(id);
+  if (idx !== -1) {
+    cart.splice(idx, 1);
+  }
+  updateAll();
+}
+
+function getItem(id) {
+  for (var i = 0; i < ITEMS.length; i++) {
+    if (ITEMS[i].id === id) return ITEMS[i];
+  }
+  return null;
+}
+
+function getCartCost() {
+  var total = 0;
+  for (var i = 0; i < cart.length; i++) {
+    var item = getItem(cart[i]);
+    if (item) total += item.cost;
+  }
+  return total;
+}
+
+function getRemainingFavor() {
+  return totalFavor - getCartCost();
+}
+
+/* ═══════════════════════════════════════
+   FAVOR ADJUSTMENT
+   ═══════════════════════════════════════ */
+function adjustFavor(delta) {
+  var newVal = totalFavor + delta;
+  if (newVal < getCartCost()) return; // can't go below what's in cart
+  if (newVal < 0) return;
+  if (newVal > 30) return;
+  totalFavor = newVal;
+  updateAll();
+}
+
+/* ═══════════════════════════════════════
+   CATEGORY FILTER
+   ═══════════════════════════════════════ */
+function filterCategory(cat) {
+  currentCategory = cat;
+  var tabs = document.querySelectorAll('.cat-tab');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.remove('active');
+    if (tabs[i].getAttribute('onclick').indexOf("'" + cat + "'") !== -1) {
+      tabs[i].classList.add('active');
+    }
+  }
+  renderItems();
+}
+
+/* ═══════════════════════════════════════
+   UPDATE ALL UI
+   ═══════════════════════════════════════ */
+function updateAll() {
+  var remaining = getRemainingFavor();
+  var spent = getCartCost();
+
+  // Favor display
+  var fd = document.getElementById('favor-display');
+  fd.textContent = remaining;
+  fd.className = 'favor-amount';
+  if (remaining <= 2 && remaining > 0) fd.classList.add('low');
+  if (remaining <= 0) fd.classList.add('empty');
+
+  // Cart badge
+  var badge = document.getElementById('cart-badge');
+  badge.textContent = cart.length;
+  if (cart.length > 0) { badge.classList.add('show'); } else { badge.classList.remove('show'); }
+
+  // Cart sidebar contents
+  var cartEl = document.getElementById('cart-items');
+  if (cart.length === 0) {
+    cartEl.innerHTML = '<div class="cart-empty">Nothing yet. Browse the workshop!</div>';
+  } else {
+    var html = '';
+    for (var i = 0; i < cart.length; i++) {
+      var item = getItem(cart[i]);
+      if (!item) continue;
+      html += '<div class="cart-item">' +
+        '<div class="cart-item-info">' +
+          '<div class="cart-item-name">' + item.name + '</div>' +
+          '<div class="cart-item-cost">' + item.cost + ' favor</div>' +
+        '</div>' +
+        '<button class="cart-item-remove" onclick="removeFromCart(\'' + item.id + '\')" title="Remove">&#x2715;</button>' +
+      '</div>';
+    }
+    cartEl.innerHTML = html;
+  }
+
+  // Cart totals
+  document.getElementById('cart-total').textContent = spent;
+  document.getElementById('cart-remaining').textContent = remaining + ' favor remaining';
+  document.getElementById('finalize-btn').disabled = cart.length === 0;
+
+  // Re-render items grid
+  renderItems();
+}
+
+/* ═══════════════════════════════════════
+   CART PANEL TOGGLE
+   ═══════════════════════════════════════ */
+function toggleCart() {
+  document.getElementById('cart-panel').classList.toggle('open');
+}
+
+/* ═══════════════════════════════════════
+   FINALIZE
+   ═══════════════════════════════════════ */
+function finalizePurchase() {
+  if (cart.length === 0) return;
+
+  var overlay = document.getElementById('finalized-overlay');
+  var itemsEl = document.getElementById('finalized-items');
+  var kipEl = document.getElementById('finalized-kip');
+
+  var html = '';
+  var total = 0;
+  for (var i = 0; i < cart.length; i++) {
+    var item = getItem(cart[i]);
+    if (!item) continue;
+    total += item.cost;
+    html += '<div class="finalized-item">' +
+      '<span class="finalized-item-name">' + item.name + '</span>' +
+      '<span class="finalized-item-cost">' + item.cost + ' favor</span>' +
+    '</div>';
+  }
+  html += '<div class="finalized-item" style="border-top:1px solid #2a2518; padding-top:0.5rem; margin-top:0.25rem;">' +
+    '<span class="finalized-item-name" style="color:#8a7e64;">Total</span>' +
+    '<span class="finalized-item-cost" style="color:#c9a844; font-weight:bold;">' + total + ' / ' + totalFavor + ' favor</span>' +
+  '</div>';
+  itemsEl.innerHTML = html;
+
+  var remaining = totalFavor - total;
+  var kipLines = [
+    '"Pleasure doing business. Now get out there and blow up that chimney."',
+    '"Don\'t break my stuff. Well &mdash; break THEIR stuff with my stuff. That\'s fine."',
+    '"You die in there, I\'m taking all this back. Just so we\'re clear."',
+    '"Tell \'em Kip sent you. Actually don\'t. I have enemies."',
+  ];
+  var line = kipLines[Math.floor(Math.random() * kipLines.length)];
+  var extra = remaining > 0 ? '<br><br><span style="color:#6a5e44; font-size:0.85rem;">(' + remaining + ' favor left over. Kip nods approvingly.)</span>' : '';
+  kipEl.innerHTML = '<span class="kip-name">Kip</span> wraps each item in oilcloth and shoves them into a battered satchel.<br><em>' + line + '</em>' + extra;
+
+  // Build Discord-formatted message
+  var disc = '## ⚙️ Kip\'s Workshop — Selections\n';
+  disc += '> *"You saved my life. Least I can do."*\n\n';
+  for (var d = 0; d < cart.length; d++) {
+    var dItem = getItem(cart[d]);
+    if (!dItem) continue;
+    disc += '**' + dItem.name + '** — `' + dItem.cost + ' favor`\n';
+    disc += '> ' + dItem.stats.replace(/&mdash;/g, '—').replace(/&#39;/g, "'").replace(/&amp;/g, '&') + '\n\n';
+  }
+  disc += '---\n';
+  disc += '**Total:** ' + total + ' / ' + totalFavor + ' favor';
+  if (remaining > 0) disc += ' (' + remaining + ' left over)';
+  disc += '\n';
+
+  document.getElementById('discord-msg').value = disc;
+  document.getElementById('discord-copy-btn').textContent = 'Copy to Clipboard';
+  document.getElementById('discord-copy-btn').classList.remove('copied');
+
+  document.getElementById('cart-panel').classList.remove('open');
+  overlay.classList.add('active');
+}
+
+function copyDiscord() {
+  var box = document.getElementById('discord-msg');
+  box.select();
+  box.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(box.value).then(function() {
+    var btn = document.getElementById('discord-copy-btn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = 'Copy to Clipboard';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function closeFinalized() {
+  document.getElementById('finalized-overlay').classList.remove('active');
+}
+
+/* ═══════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════ */
+updateAll();
+</script>
+</body>
+</html>
